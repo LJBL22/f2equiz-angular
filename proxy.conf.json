@@ -1,0 +1,10 @@
+{
+  "/api": {
+    "target": "https://f2equiz-json.vercel.app",
+    "secure": true,
+    "changeOrigin": true,
+    "pathRewrite": {
+      "^/api": ""
+    }
+  }
+}

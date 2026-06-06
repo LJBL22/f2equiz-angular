@@ -1,0 +1,28 @@
+<!-- 共用內容（圖示 + 文字），用 ng-template 包起來避免重複寫兩遍 -->
+<ng-template #content>
+  <img
+    [src]="img()"
+    [alt]="text()"
+    class="w-10 h-10 tablet:w-14 tablet:h-14 p-2 rounded-md mr-4 tablet:mr-8"
+    [style.background-color]="bgColor()"
+  />
+  <span class="inline-block text-lg tablet:text-2xl desktop:text-3xl font-medium">
+    {{ text() }}
+  </span>
+</ng-template>
+
+@if (isBtn()) {
+  <button
+    class="flex flex-row p-3 cursor-pointer items-center bg-box-bg w-full rounded-xl"
+    (click)="clicked.emit()"
+  >
+    <ng-container [ngTemplateOutlet]="content" />
+  </button>
+} @else {
+  <div
+    class="flex flex-row items-center {{ extraClass() }}"
+    [class.invisible]="!text()"
+  >
+    <ng-container [ngTemplateOutlet]="content" />
+  </div>
+}

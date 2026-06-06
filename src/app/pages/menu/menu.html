@@ -1,0 +1,29 @@
+<section>
+  <h1 class="text-4xl my-4 desktop:mb-12 tablet:text-6xl desktop:text-[4rem]">
+    <span class="inline-block font-light tablet:mb-2">Welcome to the</span>
+    <br />
+    <span class="font-medium">Frontend Quiz!</span>
+  </h1>
+  <h4 class="text-sm tablet:text-xl italic mb-10 tablet:mb-16 text-title-sub">
+    Pick a subject to get started.
+  </h4>
+</section>
+<section>
+  <!-- httpResource 直接給我們 loading / error / value 三種 signal，免自己管 -->
+  @if (quizzesResource.isLoading()) {
+    <p class="text-title-sub italic">Loading…</p>
+  } @else if (quizzesResource.error()) {
+    <p class="text-error">載入題庫失敗，請稍後再試。</p>
+  } @else {
+    <div class="space-y-3 tablet:space-y-6">
+      @for (topic of quizzesResource.value(); track topic.title) {
+        <app-topic
+          [img]="topic.icon"
+          [text]="topic.title"
+          [isBtn]="true"
+          (clicked)="setTopic(topic)"
+        />
+      }
+    </div>
+  }
+</section>

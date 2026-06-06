@@ -1,0 +1,140 @@
+/* Tailwind v4：一行 import 就把 base / components / utilities 全帶進來
+   （取代舊版 v3 的 @tailwind base; @tailwind components; @tailwind utilities;） */
+@import 'tailwindcss';
+
+/* ──────────────────────────────────────────────────────────────
+   @theme：Tailwind v4 把「設定」從 tailwind.config.js 搬進 CSS。
+   這裡定義的每個變數都會「生成對應的 utility class」：
+     --breakpoint-tablet  → 可用 tablet:xxx
+     --color-purple       → 可用 bg-purple / text-purple ...
+     --font-rubik         → 可用 font-rubik
+   這就是原版 tailwind.config.js 的 theme 區塊。
+   ────────────────────────────────────────────────────────────── */
+@theme {
+  /* 自訂斷點（對應原版 screens；單位 rem） */
+  --breakpoint-tablet: 32.5rem; /* 520px */
+  --breakpoint-laptop: 48rem; /* 768px */
+  --breakpoint-desktop: 64rem; /* 1024px */
+  --breakpoint-screen: 90rem; /* 1440px */
+
+  /* 字型 */
+  --font-rubik: 'Rubik', sans-serif;
+
+  /* 固定色票 */
+  --color-purple: #a729f5;
+  --color-navy: #3b4d66; /* navy 的 DEFAULT → bg-navy */
+  --color-navy-grey: #626c7f; /* → bg-navy-grey / text-navy-grey */
+  --color-navy-dark: #313e51; /* → bg-navy-dark */
+  --color-light-bluish: #abc1e1;
+  --color-light-grey: #f4f6fa;
+  --color-pure-white: #ffffff;
+  --color-green: #26d782;
+  --color-red: #ee5454;
+
+  /* 語意色：指向下面的 CSS 變數，會隨明暗主題切換而改變 */
+  --color-bkg: var(--bkg);
+  --color-title-main: var(--title-main);
+  --color-title-sub: var(--title-sub);
+  --color-box-bg: var(--box-bg);
+  --color-error: var(--error);
+}
+
+/* ──────────────────────────────────────────────────────────────
+   以下是「純 CSS」：字型檔、明暗主題變數、背景圖切換。
+   這部分原版放在 index.css 的 @font-face 與 @layer base。
+   ────────────────────────────────────────────────────────────── */
+
+/* <router-outlet> 本身是個空元素，routed 頁面是「插在它後面的兄弟節點」。
+   在 Layout 的 desktop:grid-cols-2 版面裡，這個空元素會佔掉第一個格子，
+   把兩欄內容整個往後擠一格（造成左右欄對調）。把 outlet 藏起來即可，
+   不影響它的兄弟（實際頁面內容）。 */
+router-outlet {
+  display: none;
+}
+
+/* Rubik 字型：一個 family 掛兩個檔（斜體 / 正常） */
+@font-face {
+  font-family: 'Rubik';
+  src: url('/assets/fonts/Rubik-Italic-VariableFont_wght.ttf');
+  font-weight: 300;
+  font-style: italic;
+}
+@font-face {
+  font-family: 'Rubik';
+  src: url('/assets/fonts/Rubik-VariableFont_wght.ttf');
+  font-weight: 300 700;
+  font-style: normal;
+}
+
+/* 主題變數的「預設值」= light 主題 */
+:root {
+  --bkg: #f4f6fa;
+  --title-main: #313e51;
+  --title-sub: #626c7f;
+  --box-bg: #ffffff;
+  --error: #ee5454;
+}
+
+/* 使用者系統偏好深色時的預設 */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bkg: #313e51;
+    --title-main: #ffffff;
+    --title-sub: #abc1e1;
+    --box-bg: #3b4d66;
+    --error: #f4f6fa;
+  }
+}
+
+/* 手動切換：data-theme 會覆蓋上面的偏好（由 Switch 元件寫入 <html>） */
+:root[data-theme='dark'] {
+  --bkg: #313e51;
+  --title-main: #ffffff;
+  --title-sub: #abc1e1;
+  --box-bg: #3b4d66;
+  --error: #f4f6fa;
+}
+:root[data-theme='light'] {
+  --bkg: #f4f6fa;
+  --title-main: #313e51;
+  --title-sub: #626c7f;
+  --box-bg: #ffffff;
+  --error: #ee5454;
+}
+
+/* 背景圖：手機 → 平板 → 桌機 依斷點換不同 SVG。
+   ⚠️ 一定要用 background-image（不要用 background 簡寫），
+   否則簡寫會把 Tailwind `bg-bkg` 設的 background-color 一起洗成透明，
+   造成沒被圖蓋到的區域露出白色。這裡只疊圖、底色交給 bg-bkg。 */
+.dark-bg {
+  background-image: url('/pattern-background-mobile-dark.svg');
+  background-repeat: no-repeat;
+  background-position: top left;
+}
+.light-bg {
+  background-image: url('/pattern-background-mobile-light.svg');
+  background-repeat: no-repeat;
+  background-position: top left;
+}
+
+@media (min-width: 32.5rem) {
+  .dark-bg {
+    background-image: url('/pattern-background-tablet-dark.svg');
+  }
+  .light-bg {
+    background-image: url('/pattern-background-tablet-light.svg');
+  }
+}
+
+@media (min-width: 64rem) {
+  .dark-bg {
+    background-image: url('/pattern-background-desktop-dark.svg');
+    background-position: center;
+    background-size: cover;
+  }
+  .light-bg {
+    background-image: url('/pattern-background-desktop-light.svg');
+    background-position: center;
+    background-size: cover;
+  }
+}

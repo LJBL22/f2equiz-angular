@@ -1,0 +1,30 @@
+<section>
+  <h1 class="text-4xl tablet:text-6xl mt-8 tablet:mt-2 mb-10 tablet:mb-16">
+    <span class="inline-block font-light tablet:mb-2">Quiz completed</span>
+    <br />
+    <span class="font-medium">You scored...</span>
+  </h1>
+</section>
+<section>
+  <div class="mb-3 tablet:mb-8">
+    <div class="bg-box-bg w-full p-8 tablet:p-12 rounded-xl text-center">
+      <app-topic
+        [isBtn]="false"
+        [img]="menu.quizIcon()"
+        [text]="menu.quizTitle()"
+        extraClass="justify-center mb-4 tablet:mb-10"
+      />
+      <div class="space-y-4">
+        <p class="font-medium text-[5.5rem] tablet:text-[9rem] leading-none">
+          {{ quiz.score() }}
+        </p>
+        <p
+          class="text-title-sub text-lg tablet:text-2xl font-thin tablet:leading-9"
+        >
+          out of {{ quiz.questions().length }}
+        </p>
+      </div>
+    </div>
+    <app-button content="Play Again" (clicked)="handleReset()" />
+  </div>
+</section>

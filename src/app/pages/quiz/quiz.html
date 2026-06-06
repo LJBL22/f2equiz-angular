@@ -1,0 +1,54 @@
+@if (selectedData()) {
+  <section
+    class="mt-8 mb-10 tablet:mt-0 tablet:mb-14 desktop:max-h-[28.25rem] desktop:relative"
+  >
+    <h4 class="text-sm tablet:text-xl italic mb-3 tablet:mb-7 text-title-sub">
+      Question {{ quiz.index() + 1 }} of {{ quiz.questions().length }}
+    </h4>
+    <h2 class="text-xl tablet:text-4xl font-medium mb-6 tablet:mb-10">
+      {{ currentQuestion() }}
+    </h2>
+    <app-progress [isSubmitted]="isSubmitted()" />
+  </section>
+  <section>
+    <div class="space-y-3 tablet:space-y-6">
+      @for (option of options(); track option; let i = $index) {
+        <button [class]="getOptionClassName(option)" (click)="handleSetAnswer(option)">
+          <div
+            class="inline-block w-10 h-10 tablet:w-14 tablet:h-14 leading-10 tablet:leading-[56px] rounded-md mr-4 tablet:mr-8 text-navy-grey bg-light-grey"
+          >
+            {{ letter(i) }}
+          </div>
+          <span class="inline-block font-medium text-left flex-1">{{ option }}</span>
+          @if (isSubmitted() && option === quiz.correctAnswer()) {
+            <img class="w-7 tablet:w-8" src="./icon-correct.svg" alt="icon-correct" />
+          }
+          @if (
+            isSubmitted() &&
+            option === quiz.selectedAnswer() &&
+            option !== quiz.correctAnswer()
+          ) {
+            <img
+              class="w-7 tablet:w-8"
+              src="./icon-incorrect.svg"
+              alt="icon-incorrect"
+            />
+          }
+        </button>
+      }
+    </div>
+    <app-button
+      [content]="buttonContent()"
+      (clicked)="isSubmitted() ? handleNextMove() : handleSubmit()"
+    />
+    <p
+      class="text-error flex flex-row items-center justify-center"
+      [class]="isAnswered() ? 'opacity-0' : 'opacity-100'"
+    >
+      <img class="w-6 tablet:w-10 mr-2" src="./icon-error.svg" alt="icon-error" />
+      <span class="inline-block text-md tablet:text-2xl">
+        Please select an answer
+      </span>
+    </p>
+  </section>
+}
